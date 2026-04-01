@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Status aktualisieren</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <style>
+        .net-info {
+            background: rgba(44, 64, 98, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #007bff;
+        }
+        /* macht 2. teil vom formular weg damit locked ist */
+        .locked {
+            opacity: 0.5;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="title">
+        <h1>Status vom Netz ändern</h1>
+    </div>
+
+    <div class="form-container">
+        <div class="net-info">
+            <p><strong>Netz-Details:</strong></p>
+            <p>Koordinaten: <span th:text="${net.latitude}"></span>, <span th:text="${net.longitude}"></span></p>
+            <p>Größe: <span th:text="${net.size}"></span></p>
+            <p>Aktueller Status: <span th:text="${net.status}"></span></p>
+        </div>
+
+        <form th:action="@{/update-net-status}" method="post">
+            <input type="hidden" name="id" th:value="${net.id}" />
+
+            <div id="login-section">
+                <h3>1) Login</h3>
+                <div class="form-group">
+                    <label for="recoveryName">Dein Name*:</label>
+                    <input id="recoveryName" type="text" name="recoveryName" 
+                           placeholder="Vorname Nachname" required oninput="checkLogin()" />
+                </div>
+
+                <div class="form-group">
+                    <label for="recoveryPhone">Deine Telefonnummer*:</label>
+                    <input id="recoveryPhone" type="tel" name="recoveryPhone" 
+                           placeholder="+49 123..." required oninput="checkLogin()" />
+                </div>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid rgba(44, 64, 98, 0.1); margin: 25px 0;">
+
+            <div id="action-section" class="locked">
+                <h3>2) Status aktualisieren</h3>
+                <div class="form-group">
+                    <label for="status">Neuer Status:</label>
+                    <select id="status" name="status">
+                        <option value="BERGUNG_BEVORSTEHEND">Bergung planen </option>
+                        <option value="GEBORGEN">Geborgen</option>
+                        <option value="VERSCHOLLEN">Netz ist verschollen</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-save" style="width: 100%;">Änderungen speichern</button>
+            </div>
+        </form>
+
+        <a href="/" class="link-cancel">Abbrechen und zurück</a>
+    </div>
+
+    <script>
+        function checkLogin() {
+            const name = document.getElementById('recoveryName').value;
+            const phone = document.getElementById('recoveryPhone').value;
+            const actionSection = document.getElementById('action-section');
+
+            if (name.trim().length > 2 && phone.trim().length > 5) {
+                actionSection.classList.remove('locked');
+            } else {
+                actionSection.classList.add('locked');
+            }
+        }
+    </script>
+
+</body>
+</html>
